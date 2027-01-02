@@ -3,7 +3,6 @@
 Mechanistic interpretability experiments on **Gemma 4 E2B** (`google/gemma-4-E2B`) using **Logit Lens**, **Direct Logit Attribution (DLA)**, and **Causal Activation Patching** across all 35 decoder layers.
 
 - **Writeup (GitHub Pages):** Open [index.html](./index.html) locally or via GitHub Pages.
-- **Full Draft:** [dum_e.md](./dum_e.md)
 
 ## Key Findings
 
@@ -44,15 +43,15 @@ python3 -m http.server 8000
 
 ## Repository Structure
 
-| Path | Description |
-| :--- | :--- |
-| `loader.py` | Loads `google/gemma-4-E2B` with `AutoModelForMultimodalLM` and `AutoProcessor` |
-| `residual_hook.py` | `FwdHook` context manager capturing `x0`, `post_attn`, `post_mlp`, `post_ple`, and `res_id` |
-| `Logitz.py` | Logit Lens, pre-softcap DLA (with frozen RMSNorm & `layer_scalar` suffix products), and plotting |
-| `causal.py` | Contrast-pair validation, denoising/noising sweeps, downstream PLE control, and plotting |
-| `Plots/` | Generated figures for clean/corrupted `<bos>` and single/aggregate causal patching |
-| `dum_e.md` | Full Markdown writeup draft |
-| `index.html`, `styles.css`, `app.js`, `audio.js` | Static GitHub Pages monograph (zero build step) |
+| Path                                             | Description                                                                                      |
+| :----------------------------------------------- | :----------------------------------------------------------------------------------------------- |
+| `loader.py`                                      | Loads `google/gemma-4-E2B` with `AutoModelForMultimodalLM` and `AutoProcessor`                   |
+| `residual_hook.py`                               | `FwdHook` context manager capturing `x0`, `post_attn`, `post_mlp`, `post_ple`, and `res_id`      |
+| `Logitz.py`                                      | Logit Lens, pre-softcap DLA (with frozen RMSNorm & `layer_scalar` suffix products), and plotting |
+| `causal.py`                                      | Contrast-pair validation, denoising/noising sweeps, downstream PLE control, and plotting         |
+| `Plots/`                                         | Generated figures for clean/corrupted `<bos>` and single/aggregate causal patching               |
+| `dum_e.md`                                       | Full Markdown writeup draft                                                                      |
+| `index.html`, `styles.css`, `app.js`, `audio.js` | Static GitHub Pages monograph (zero build step)                                                  |
 
 ## License
 
