@@ -315,22 +315,22 @@
     "03": {
       nodes: ["L03", "L12"],
       arcs: ["arc-ple"],
-      text: "Skipping post_ple[3] alone jumps plain p_subj recovery from +0.1946 to ~0.89 (+70 pts); L4-L14 PLEs reclaim only ~12%."
+      text: "L3 is the PLE onset (7 early vs. 7 late pairs); all 7 late pairs break free at L11 (0.85-0.95). Tokyo/Ankara/Madrid lift at L2 (31%-55%)."
     },
     "04": {
       nodes: ["L12", "L13", "L34"],
       arcs: ["arc-slide", "arc-kv"],
-      text: "Hybrid interference: token 'is' saw 'Poland' for L0..L12, then queried 'France' in L13's KV bank, pushing recovery to +1.158."
+      text: "N=1 outlier: Paris/Warsaw hits +1.158 at L12; 9/14 pairs stay below 1.00 (0.917-0.999) and only 4 slightly exceed (1.004-1.057)."
     },
     "05": {
       nodes: ["L03", "L12", "L13"],
       arcs: ["arc-ple"],
-      text: "At L10, delta=-1.176 already flips 'Paris' -> 'Warsaw' (threshold 0.361); downstream clean L11-L12 PLEs rescue 'France' until bypassed."
+      text: "Asymmetry flips by pair: Vienna, Ottawa, and Berlin reverse Paris/Warsaw's L10 gap — tracking whichever country's PLE/residual is stronger."
     },
     "06": {
       nodes: ["L25", "L34"],
       arcs: ["arc-tail"],
-      text: "L34's 1.000/1.000 is a mathematical identity. First-difference R(l)-R(l-1) crowns L25 (+0.69) while L26-L30 coast near ~0.90."
+      text: "L34's 1.000/1.000 is an identity trap. L25 jumps out of the floor, and on 12/14 pairs L28 or L30 edges slightly above L25 (0.78-0.97)."
     }
   };
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gemma4Interp — Mechanistic Interpretability Monograph</title>
-  <meta name="description" content="Logit Lens, Direct Logit Attribution, and Causal Activation Patching on Gemma 4 E2B: the <bos> collapse, Layer 3 PLE gatekeeper, and L13→L25 sliding-attention circuit." />
+  <meta name="description" content="Logit Lens, Direct Logit Attribution, and Causal Activation Patching on google/gemma-4-E2B-it: the <bos> collapse, L3 PLE onset &amp; L11 final unlock, and the L13→L25 sliding-attention circuit." />
 
   <!-- Google Fonts: Fraunces (Display Serif w/ True Italic), Inter (Grotesque Body), JetBrains Mono (Indices/Data) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -82,7 +82,7 @@
             <text x="14" y="24" font-family="JetBrains Mono, monospace" font-size="9" fill="#141210">L00–L02  PLE SQUASHED</text>
 
             <rect x="6" y="38" width="168" height="24" stroke="#FF4500" stroke-width="1.5" fill="rgba(255,69,0,0.08)" />
-            <text x="14" y="54" font-family="JetBrains Mono, monospace" font-size="9" fill="#FF4500" font-weight="600">L03      PLE GATEKEEPER</text>
+            <text x="14" y="54" font-family="JetBrains Mono, monospace" font-size="9" fill="#FF4500" font-weight="600">L03      PLE ONSET</text>
 
             <line x1="90" y1="62" x2="90" y2="74" stroke="#141210" stroke-opacity="0.35" stroke-dasharray="2 2" />
 
@@ -294,7 +294,7 @@
       <div class="marquee-track">
         <span><strong>PLATE 01–02</strong> &lt;BOS&gt; CALIBRATION COLLAPSE</span>
         <span>·</span>
-        <span><strong>L03</strong> PLE GATEKEEPER (+0.72 STEP)</span>
+        <span><strong>L03 → L11</strong> PLE ONSET &amp; FINAL UNLOCK</span>
         <span>·</span>
         <span><strong>L13 → L25</strong> SLIDING-ATTENTION CIRCUIT</span>
         <span>·</span>
@@ -302,7 +302,7 @@
         <span>·</span>
         <span><strong>PLATE 01–02</strong> &lt;BOS&gt; CALIBRATION COLLAPSE</span>
         <span>·</span>
-        <span><strong>L03</strong> PLE GATEKEEPER (+0.72 STEP)</span>
+        <span><strong>L03 → L11</strong> PLE ONSET &amp; FINAL UNLOCK</span>
         <span>·</span>
         <span><strong>L13 → L25</strong> SLIDING-ATTENTION CIRCUIT</span>
         <span>·</span>
@@ -467,9 +467,11 @@
             </p>
             <div class="finding-prose">
               <ul>
-                <li><strong><code>p_subj</code> plain:</strong> Squashed across L0–L2 (<code>~0.09–0.14</code> mean), jumps at L3 (<code>~0.42</code> mean), peaks at L12 (<code>~1.00</code>), collapses past L13, and hits exact <code>0.0</code> from L14 onward.</li>
-                <li><strong><code>p_subj + PLE (l+1..14)</code>:</strong> Sits pinned near <strong><code>~1.00</code></strong> from L0 continuously through L12.</li>
-                <li><strong><code>pos = -1</code>:</strong> Flat near <code>0.0</code> through L24, then leaps vertically to <strong><code>~0.83</code> mean at L25</strong> before climbing to <code>1.00</code> at L34.</li>
+                <li><strong>7 early-release pairs</strong> (<code>Paris/Warsaw</code>, <code>Berlin/Rome</code>, <code>Madrid/Athens</code>, <code>Tokyo/Cairo</code>, <code>Ottawa/Delhi</code>, <code>Lisbon/Brussels</code>, <code>Ankara/Mexico</code>): climb early (<code>p_subj L0..14</code> mean <code>0.40–0.73</code>), with <code>Ottawa/Delhi</code> placing <code>L03 = +0.607</code> inside its top-5 layers.</li>
+                <li><strong>7 late-release pairs</strong> (<code>Stockholm/Oslo</code>, <code>Vienna/Dublin</code>, <code>Bangkok/Hanoi</code>, <code>Helsinki/Copenhagen</code>, <code>Budapest/Bucharest</code>, <code>Nairobi/Accra</code>, <code>Lima/Santiago</code>): stay suppressed through L10 (<code>L0..14</code> mean <code>0.24–0.33</code>; L10 still at <code>0.37–0.62</code>) and <strong>all 7 break free at L11</strong> (<code>0.85–0.95</code>, jumping <code>+0.23</code> to <code>+0.54</code> in one layer).</li>
+                <li><strong>L2 caveat (3 pairs):</strong> On <code>Tokyo/Cairo (+0.546)</code>, <code>Ankara/Mexico (+0.551)</code>, and <code>Madrid/Athens (+0.312)</code>, an L2 patch already recovers 31%–55% even while L3's corrupted PLE still fires.</li>
+                <li><strong><code>p_subj + PLE (l+1..14)</code>:</strong> Sits pinned near <strong><code>~1.00</code></strong> from L0 through L12 across all 14 pairs.</li>
+                <li><strong><code>pos = -1</code> two-step climb:</strong> L25 drives the main jump out of the floor (<code>~0.83</code> mean), while on <strong>12 of 14 pairs</strong> L28 or L30 edges slightly above L25 in the top-5 (<code>0.78–0.97</code>), matching the crisp second step visible at L28.</li>
               </ul>
             </div>
           </div>
@@ -501,7 +503,7 @@
                 <img src="./Plots/phase3_patching_aggregate.png" alt="Phase 3 causal activation patching aggregate across 14 matched pairs" />
               </div>
               <figcaption class="plate-frame__caption">
-                Mean ± SD normalized recovery across 14 equal-length capital pairs confirming the L12→L14 cliff, the L0–L12 <code>+PLE</code> pin at 1.0, and the L24→L25 jump.
+                Mean ± SD normalized recovery across 14 equal-length capital pairs: the 7/7 early-vs-late PLE split (L3 onset, L11 universal final unlock), L0–L12 <code>+PLE</code> pin at 1.0, L12→L14 cliff, and the L25 + L28/L30 steps on <code>pos = -1</code>.
               </figcaption>
             </figure>
           </div>
@@ -512,13 +514,14 @@
       <div class="gatekeeper-strip" id="gatekeeper">
         <div class="gatekeeper-strip__grid">
           <div class="gatekeeper-strip__col-a">
-            <div class="micro micro--accent">Early-Layer PLE Dynamics</div>
-            <h3 class="finding-subtitle" style="margin-top:0.5rem;">The Layer 3 Gatekeeper</h3>
+            <div class="micro micro--accent">Early-Layer PLE Dynamics · Single-Pair Case Study</div>
+            <h3 class="finding-subtitle" style="margin-top:0.5rem;">Layer 3 as PLE Onset (<code>Paris/Warsaw</code>)</h3>
             <p class="finding-prose">
-              Because every dot on the x-axis is an independent forward pass, <code>post_ple[3]</code> (carrying
-              the corrupted subject token, e.g., <code>"Poland"</code>) acts like a reset switch at Layer 3.
-              Plain runs at L0–L2 are not gradually accumulating a signal that pays off at L3—all three are
-              trapped upstream of the same single wall.
+              On <code>Paris/Warsaw</code>, <code>post_ple[3]</code> acts like a dominant reset switch: plain runs at
+              L0–L2 stay trapped upstream of the same single wall. Across all <strong>14 matched pairs</strong>,
+              however, L3 is better framed as the <strong>onset threshold</strong>—delivering the dominant lift in
+              roughly half the pairs and initiating release in ~6 of the remaining 7—while <strong>L8 and
+              especially L11</strong> clear the remaining PLE resistance (see Discussion 03).
             </p>
             <div class="step-bars" aria-label="Plain recovery across L0 to L3">
               <div class="step-bar-row"><span>L0 plain</span><div class="step-bar-track"><div class="step-bar-fill" style="width:11%;"></div></div><span>~0.11</span></div>
@@ -587,7 +590,7 @@
               <!-- Nodes -->
               <g class="circuit-node" data-node="L03" data-jump="#disc-03">
                 <rect x="88" y="34" width="184" height="32" fill="#F5F1E8" stroke="#141210" />
-                <text x="180" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#141210">L03 · PLE GATEKEEPER (+0.72)</text>
+                <text x="180" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#141210">L03 · PLE ONSET (14-PAIR SPLIT)</text>
               </g>
 
               <g class="circuit-node" data-node="L12" data-jump="#disc-04">
@@ -678,36 +681,47 @@
 
           <article class="dissection-card" id="disc-03" data-disc="03">
             <div class="dissection-card__meta">
-              <span class="micro micro--accent">03 · L2 → L3</span>
-              <span class="micro">PLE Re-Anchor</span>
+              <span class="micro micro--accent">03 · L2 → L3 → L11</span>
+              <span class="micro">Reframed Hypothesis</span>
             </div>
-            <h3 class="dissection-card__title">Step-Function PLE Resistance (L2 → L3)</h3>
+            <h3 class="dissection-card__title">Reframing PLE Resistance: L3 Onset, L11 Final Unlock</h3>
             <p>
-              Comparing the three early-layer interventions shows that PLE resistance is not a smooth decay—it is a
-              sharp step at Layer 3:
+              <strong>Initial <code>N = 1</code> view (disproved across 14 pairs):</strong> On <code>Paris/Warsaw</code>
+              alone, skipping L3's PLE jumps plain recovery from <strong><code>+0.1946</code></strong> to
+              <strong><code>~0.89</code></strong> (vs. <code>+1.0055</code> with downstream PLE L3–L14 patched),
+              making L3 look like the single universal anchor clearing ~70 percentage points while L4–L14 reclaim
+              only ~12%.
+            </p>
+            <p>
+              <strong>Why that fails on the full set:</strong> Across all 14 matched pairs, PLE anchoring splits
+              cleanly into two regimes, with <strong>L11</strong> acting as the universal final unlock:
             </p>
             <ul>
-              <li><code>res_id[2]</code> plain (L3–L14 PLEs corrupted): <strong><code>+0.1946</code></strong></li>
-              <li><code>res_id[3]</code> plain (skips L3's PLE; L4–L14 corrupted): <strong><code>~0.89</code></strong></li>
-              <li><code>res_id[2] + downstream PLE L3..14</code>: <strong><code>+1.0055</code></strong></li>
+              <li><strong>7 early-release pairs</strong> (<code>Paris/Warsaw</code>, <code>Berlin/Rome</code>, <code>Madrid/Athens</code>, <code>Tokyo/Cairo</code>, <code>Ottawa/Delhi</code>, <code>Lisbon/Brussels</code>, <code>Ankara/Mexico</code>): climb early (<code>L0..14</code> mean <code>0.40–0.73</code>); <code>Ottawa/Delhi</code> even places <code>L03 = +0.607</code> inside its top-5 layers.</li>
+              <li><strong>7 late-release pairs</strong> (<code>Stockholm/Oslo</code>, <code>Vienna/Dublin</code>, <code>Bangkok/Hanoi</code>, <code>Helsinki/Copenhagen</code>, <code>Budapest/Bucharest</code>, <code>Nairobi/Accra</code>, <code>Lima/Santiago</code>): stay heavily suppressed through L10 (<code>L0..14</code> mean <code>0.24–0.33</code>; L10 still at <code>0.37–0.62</code>), and <strong>all 7 break free at L11</strong> (<code>0.85–0.95</code>, jumping <code>+0.23</code> to <code>+0.54</code> in one layer).</li>
+              <li><strong>L2 caveat (3 pairs):</strong> On <code>Tokyo/Cairo (+0.546)</code>, <code>Ankara/Mexico (+0.551)</code>, and <code>Madrid/Athens (+0.312)</code>, an L2 patch already recovers 31%–55% even while L3's corrupted PLE still fires.</li>
             </ul>
             <p>
-              Skipping L3's PLE alone recovers roughly <strong>70 percentage points</strong> (<code>0.1946 → 0.89</code>),
-              whereas all downstream PLEs across L4–L14 reclaim only <code>~12%</code> (<code>0.89 → 1.0055</code>).
-              Layer 3 acts as the model's dominant token-identity re-anchor.
+              <strong>Defensible hypothesis:</strong> Layer 3 is the <strong>onset threshold</strong> where PLE
+              release begins across most pairs (giving the dominant lift for ~half the set, and starting the lift
+              in ~6 of the remaining 7), while <strong>L8 and especially L11</strong> clear the remaining PLE
+              resistance.
             </p>
           </article>
 
           <article class="dissection-card" id="disc-04" data-disc="04">
             <div class="dissection-card__meta">
               <span class="micro micro--accent">04 · L8 → L12</span>
-              <span class="micro">Super-Recovery</span>
+              <span class="micro">N = 1 Outlier</span>
             </div>
-            <h3 class="dissection-card__title">Super-Recovery (<code>&gt; 1.0</code>) on <code>p_subj</code></h3>
+            <h3 class="dissection-card__title">Super-Recovery (<code>&gt; 1.0</code>) Is a <code>Paris/Warsaw</code> Outlier</h3>
             <p>
-              On the <code>p_subj + downstream PLE</code> curve, recovery sits at <code>1.00</code> at L0 and climbs to
-              <strong><code>+1.158</code> at L12</strong>—exceeding the true clean <code>"France"</code> prompt's
-              logit margin (<code>+32.167</code>).
+              On <code>Paris/Warsaw</code>, the <code>p_subj + downstream PLE</code> curve sits at <code>1.00</code>
+              at L0 and climbs to <strong><code>+1.158</code> at L12</strong>—exceeding the clean margin
+              (<code>+32.167</code>). However, across the full set <strong><code>Paris/Warsaw</code> is the single
+              largest outlier</strong>: <strong>9 of 14 pairs</strong> sit below <code>1.00</code> at L12
+              (<code>0.917–0.999</code>), and only 4 others slightly cross <code>1.00</code>
+              (<code>1.004–1.057</code>).
             </p>
             <ul>
               <li><strong>Tokens <code>0..3</code></strong> (<code>&lt;bos&gt; The capital of</code>): causal with identical inputs → identical to clean.</li>
@@ -715,27 +729,36 @@
               <li><strong>Token <code>5</code></strong> (<code>pos = -1</code>, <code>"is"</code>): in the L0 <code>+PLE</code> run, <code>"is"</code> saw <code>"France"</code> for L1–L12 (<code>1.00</code>). In the L12 <code>+PLE</code> run, <code>"is"</code> saw <code>"Poland"</code> across L0–L12 and then suddenly queried <code>"France"</code> in L13's KV bank.</li>
             </ul>
             <p>
-              The <code>+0.158</code> overshoot is an <strong>off-distribution hybrid interference effect</strong> from
-              either final RMSNorm scaling (smaller $\sigma$ inflating $\gamma/\sigma$) or asymmetric suppression of
-              <code>"Warsaw"</code> by early <code>"Poland"</code> features on <code>"is"</code>.
+              The <code>+0.158</code> overshoot on <code>Paris/Warsaw</code> is therefore a pair-specific
+              <strong>off-distribution hybrid interference effect</strong> from either final RMSNorm scaling
+              (smaller $\sigma$ inflating $\gamma/\sigma$) or asymmetric suppression of <code>"Warsaw"</code> by
+              early <code>"Poland"</code> features on <code>"is"</code>.
             </p>
           </article>
 
           <article class="dissection-card" id="disc-05" data-disc="05">
             <div class="dissection-card__meta">
               <span class="micro micro--accent">05 · L8 → L10</span>
-              <span class="micro">Asymmetry</span>
+              <span class="micro">Pair-Dependent</span>
             </div>
-            <h3 class="dissection-card__title">Sufficiency vs. Necessity Asymmetry (<code>p_subj</code> L8–L10)</h3>
+            <h3 class="dissection-card__title">Denoising vs. Noising Asymmetry Flips by Pair</h3>
             <p>
-              At L10, denoising (<code>"France"</code> → <code>"Poland"</code>) scores <strong><code>+1.088</code></strong>,
-              while noising (<code>"Poland"</code> → <code>"France"</code>) scores only <strong><code>+0.374</code></strong>
-              before climbing to <code>+0.762</code> (L11) and <strong><code>+0.852</code></strong> (L12).
+              At L10 on <code>Paris/Warsaw</code>, denoising (<code>"France"</code> → <code>"Poland"</code>) scores
+              <strong><code>+1.088</code></strong>, while noising (<code>"Poland"</code> → <code>"France"</code>)
+              scores only <strong><code>+0.374</code></strong> before climbing to <code>+0.762</code> (L11) and
+              <strong><code>+0.852</code></strong> (L12). Two mechanics explain that single pair:
             </p>
             <ol>
               <li><strong>Baseline margin asymmetry:</strong> <code>delta_clean = +32.167</code> vs. <code>delta_corrupt = -56.974</code> (gap <code>89.141</code>). Crossing zero—a complete flip from <code>"Paris"</code> to <code>"Warsaw"</code>—already occurs at <code>32.167 / 89.141 = 0.361</code>. Thus L10's <code>delta = -1.176</code> has already flipped the prediction.</li>
               <li><strong>Downstream clean PLE rescue:</strong> In noising runs, clean <code>"France"</code> PLEs at L11 and L12 remain active and partially rescue <code>"France"</code> before L13 freezes the KV cache. Noise at L11–L12 bypasses them and disruption snaps back to <code>+0.852</code>.</li>
             </ol>
+            <p>
+              <strong><code>N = 1</code> correction:</strong> This asymmetry is <em>not</em> a fixed property of
+              denoising vs. noising. On <code>Vienna/Dublin (+0.369 vs. +0.825)</code>,
+              <code>Ottawa/Delhi (+0.598 vs. +1.019)</code>, and <code>Berlin/Rome (+0.795 vs. +0.907)</code>, the
+              gap <strong>flips the opposite way</strong>—tracking whichever country in the pair carries the
+              stronger PLE/residual representation.
+            </p>
           </article>
 
           <article class="dissection-card" id="disc-06" data-disc="06">
@@ -743,7 +766,7 @@
               <span class="micro micro--accent">06 · L25 → L34</span>
               <span class="micro">Top-Peak Trap</span>
             </div>
-            <h3 class="dissection-card__title">The Top-Peak Trap &amp; L25–L30 Plateau</h3>
+            <h3 class="dissection-card__title">The Top-Peak Trap &amp; L28/L30 Second Step</h3>
             <p>
               Ranking <strong>L34</strong> (<code>1.000 / 1.000</code>) and <strong>L33</strong>
               (<code>0.994 / 0.990</code>) as the highest <code>pos = -1</code> layers is a methodological artifact:
@@ -753,10 +776,10 @@
             <p>
               Because patching <code>res_id[l]</code> measures cumulative information from L0–$l$, causal contribution
               belongs to the <strong>first difference</strong> $R(l) - R(l - 1)$—which crowns <strong>L25
-              (<code>+0.69</code>)</strong>, not L34 (<code>+0.004</code>). The flat <strong><code>~0.90</code>
-              plateau across L25–L30</strong> shows Layers 26–30 contribute almost zero net
-              <code>"Paris" - "Warsaw"</code> shift, coasting on L25's readout until L31–L33 apply a final polish
-              (<code>0.90 → 1.00</code>).
+              (<code>+0.69</code>)</strong>, not L34 (<code>+0.004</code>). Across all 14 pairs, L25 handles the
+              massive jump out of the floor, while on <strong>12 of 14 pairs</strong> <strong>L28 or L30</strong>
+              edges slightly above L25 in the top-5 (<code>0.78–0.97</code>)—matching the crisp second step visible
+              at L28 in the aggregate plot before L31–L33 apply the final polish to <code>1.00</code>.
             </p>
           </article>
         </div>
