@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemma4Interp — Mechanistic Interpretability Monograph</title>
+  <meta name="description" content="Logit Lens, Direct Logit Attribution, and Causal Activation Patching on Gemma 4 E2B: the <bos> collapse, Layer 3 PLE gatekeeper, and L13→L25 sliding-attention circuit." />
+
+  <!-- Google Fonts: Fraunces (Display Serif w/ True Italic), Inter (Grotesque Body), JetBrains Mono (Indices/Data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX (Optional CDN progressive enhancement for equations) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- z-0: Static Noise Tile -->
+  <div class="grain-layer" aria-hidden="true"></div>
+
+  <!-- z-50: Global Progress Hairline -->
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress__bar" id="scrollProgressBar"></div>
+  </div>
+
+  <!-- z-20: Ambient Header HUD -->
+  <header class="hud-nav">
+    <a class="hud-nav__brand" href="#abstract" data-scramble>
+      <strong>Gemma4Interp</strong>
+      <span>Gemma 4 E2B · L00–L34</span>
+    </a>
+    <nav class="hud-nav__links" aria-label="Sections">
+      <a href="#abstract">00 Abstract</a>
+      <a href="#methodology">01 Methodology</a>
+      <a href="#findings">02 Findings</a>
+      <a href="#discussion">03 Discussion</a>
+      <a href="#colophon">04 Index</a>
+    </nav>
+    <div class="hud-nav__controls">
+      <button type="button" class="audio-toggle" id="audioToggle" aria-pressed="false">Tick: Off</button>
+    </div>
+  </header>
+
+  <!-- z-20: SIGNATURE MOVE — Fixed 35-Layer Vernier Rail -->
+  <aside class="vernier-rail" aria-label="35-Layer Vernier Rail">
+    <div class="vernier-rail__header">Layers</div>
+    <div class="vernier-rail__track" id="vernierTrack">
+      <div class="vernier-rail__cursor" id="vernierCursor" data-layer="L00"></div>
+    </div>
+    <div class="vernier-rail__footer">L00–L34</div>
+  </aside>
+
+  <!-- z-10: Main Monograph Content -->
+  <main class="monograph">
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SCENE 01 — THRESHOLD / OVERTURE (#abstract)
+         ═══════════════════════════════════════════════════════════════════ -->
+    <section class="scene scene--hero" id="abstract">
+      <div class="grid-12">
+        <div class="hero__kicker micro">
+          <span class="micro--accent" data-scramble>Monograph No. 01</span>
+          <span>Mechanistic Interpretability</span>
+          <span>bfloat16 · 35 Decoder Layers</span>
+        </div>
+
+        <div class="hero__headline-wrap">
+          <h1 class="display-title hero__headline">
+            <span class="line-mask"><span>Tracing Factual</span></span>
+            <span class="line-mask"><span>Circuits <em>Inside</em></span></span>
+            <span class="line-mask"><span>Gemma 4 E2B</span></span>
+          </h1>
+        </div>
+
+        <div class="hero__schematic-wrap" id="heroSchematic" aria-hidden="true">
+          <div class="micro" style="margin-bottom:0.5rem;">Split KV Stack</div>
+          <svg class="hero__schematic" viewBox="0 0 180 215" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="8" width="168" height="24" stroke="#141210" stroke-opacity="0.22" />
+            <text x="14" y="24" font-family="JetBrains Mono, monospace" font-size="9" fill="#141210">L00–L02  PLE SQUASHED</text>
+
+            <rect x="6" y="38" width="168" height="24" stroke="#FF4500" stroke-width="1.5" fill="rgba(255,69,0,0.08)" />
+            <text x="14" y="54" font-family="JetBrains Mono, monospace" font-size="9" fill="#FF4500" font-weight="600">L03      PLE GATEKEEPER</text>
+
+            <line x1="90" y1="62" x2="90" y2="74" stroke="#141210" stroke-opacity="0.35" stroke-dasharray="2 2" />
+
+            <rect x="6" y="74" width="168" height="24" stroke="#141210" stroke-opacity="0.35" />
+            <text x="14" y="90" font-family="JetBrains Mono, monospace" font-size="9" fill="#141210">L12      PEAK +1.158</text>
+
+            <rect x="6" y="104" width="168" height="24" stroke="#FF4500" stroke-width="1.5" fill="rgba(255,69,0,0.08)" />
+            <text x="14" y="120" font-family="JetBrains Mono, monospace" font-size="9" fill="#FF4500" font-weight="600">L13      SLIDING KV WRITER</text>
+
+            <line x1="6" y1="134" x2="174" y2="134" stroke="#FF4500" stroke-dasharray="4 3" />
+            <text x="14" y="145" font-family="JetBrains Mono, monospace" font-size="8" fill="#FF4500">L14 | L15 SHARED KV BOUNDARY</text>
+
+            <rect x="6" y="152" width="168" height="24" stroke="#FF4500" stroke-width="1.5" fill="rgba(255,69,0,0.08)" />
+            <text x="14" y="168" font-family="JetBrains Mono, monospace" font-size="9" fill="#FF4500" font-weight="600">L25      SLIDING READER</text>
+
+            <rect x="6" y="182" width="168" height="24" stroke="#141210" stroke-opacity="0.22" />
+            <text x="14" y="198" font-family="JetBrains Mono, monospace" font-size="9" fill="#141210">L34      LM_HEAD IDENTITY</text>
+          </svg>
+        </div>
+
+        <blockquote class="hero__abstract">
+          <div class="micro" style="margin-bottom:0.6rem;">00 — Abstract</div>
+          <p>
+            This is a short experiment run on the small language model Gemma 4 E2B to understand its attention
+            and residual-stream mechanics through observational tools—Direct Logit Attribution (DLA) and
+            Logit Lens—explaining top-probability predictions inside each decoder layer alongside the impact
+            of Beginning of Sequence (<code>&lt;bos&gt;</code>) tokens on top-<em>k</em> logits and layer activations.
+          </p>
+          <p>
+            In parallel, causal activation patching (noising and denoising) probes the effect of per-layer
+            embeddings (PLE) on early-layer activations at the differing subject token position
+            (<code>p_subj</code>), mapping how layer writes into the residual stream govern recovery and
+            super-recovery across all 35 layers.
+          </p>
+        </blockquote>
+
+        <div class="hero__meta-strip">
+          <div class="micro" style="margin-bottom:0.85rem;">Experimental Ledger</div>
+          <div class="meta-grid">
+            <div>
+              <div class="micro">Decoder Layers</div>
+              <div class="meta-item__val">35</div>
+            </div>
+            <div>
+              <div class="micro">Matched Pairs</div>
+              <div class="meta-item__val">14 / 15</div>
+            </div>
+            <div>
+              <div class="micro">KV Boundary</div>
+              <div class="meta-item__val">L14 | L15</div>
+            </div>
+            <div>
+              <div class="micro">Core Circuit</div>
+              <div class="meta-item__val">L13 → L25</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__actions">
+          <div style="display:flex; flex-wrap:wrap; gap:0.85rem;">
+            <a href="#findings" class="btn-editorial" data-magnetic>
+              <span>Inspect Plates 01–04</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+            <a href="#methodology" class="btn-editorial btn-editorial--ghost" data-magnetic>
+              <span>Read Methodology</span>
+            </a>
+          </div>
+          <span class="micro">Prompt probe: "The capital of France is" → ' Paris'</span>
+        </div>
+      </div>
+      <div class="hero__exit-line" id="heroExitLine" aria-hidden="true"></div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SCENE 02 — EXPOSITION / METHODOLOGY LEDGER (#methodology)
+         ═══════════════════════════════════════════════════════════════════ -->
+    <section class="scene scene--methodology" id="methodology">
+      <div class="grid-12">
+        <div class="methodology__sticky">
+          <div class="micro micro--accent" data-scramble>01 — Methodology</div>
+          <h2 class="display-title section-heading">
+            Observational &amp; Interventional <em>Protocol</em>
+          </h2>
+          <p class="section-lead">
+            Three complementary probes evaluate Gemma 4 E2B's prompt-pair outputs: two passive readouts of the
+            residual stream and one direct causal intervention across matched factual contrasts.
+          </p>
+          <ul class="protocol-nav">
+            <li><a href="#proto-01" class="is-active"><span>01 · Logit Lens</span><span class="protocol-nav__dot"></span></a></li>
+            <li><a href="#proto-02"><span>02 · Direct Logit Attribution</span><span class="protocol-nav__dot"></span></a></li>
+            <li><a href="#proto-03"><span>03 · Causal Patching</span><span class="protocol-nav__dot"></span></a></li>
+          </ul>
+          <div class="protocol-progress-rail" aria-hidden="true">
+            <div class="protocol-progress-fill" id="protocolProgressFill"></div>
+          </div>
+        </div>
+
+        <div class="methodology__content">
+          <!-- Protocol 01: Logit Lens -->
+          <article class="protocol-card" id="proto-01">
+            <div class="protocol-card__header">
+              <div>
+                <div class="micro">Method 01 · Observational</div>
+                <h3 class="protocol-card__title">Logit Lens</h3>
+              </div>
+              <div class="source-chips">
+                <a class="source-chip" href="./Logitz.py">Logitz.py <span class="source-chip__arrow">→</span></a>
+                <a class="source-chip" href="./residual_hook.py">residual_hook.py <span class="source-chip__arrow">→</span></a>
+              </div>
+            </div>
+            <p>
+              Logit Lens tracks how the model's next-token prediction evolves across decoder layers. Rather than
+              isolating a single layer's individual write (measured by DLA), it projects the <strong>cumulative
+              residual stream</strong> after each layer directly into vocabulary space to inspect what the model
+              would predict if it stopped at layer $l$.
+            </p>
+            <ol class="protocol-steps">
+              <li><strong>Residual Stream Capture:</strong> A forward hook records each layer's output residual state <code>res_id[l]</code> at <code>pos = -1</code>.</li>
+              <li><strong>Final Normalization:</strong> The captured vector $x_l$ is passed through the model's final normalization layer (<code>lm.norm</code>).</li>
+              <li><strong>Unembedding Projection:</strong> The normalized state is projected into vocabulary logits via the output embedding head (<code>lm_head</code>).</li>
+              <li><strong>Logit Softcapping:</strong> When <code>final_logit_softcapping</code> is set in <code>text_config</code>, logits are softcapped via:
+                <div class="math-strip">$$\text{logits}_{\text{cap}} = c \cdot \tanh\!\left(\frac{\text{logits}}{c}\right)$$</div>
+              </li>
+              <li><strong>Probability Tracking:</strong> A <code>softmax</code> produces per-layer token probabilities, recording <code>top_tok</code>, <code>top_p</code>, $P(y_+)$, and $P(y_-)$ (e.g., <code>' Paris'</code> vs. <code>' London'</code>).</li>
+            </ol>
+            <div class="sanity-callout">
+              <strong>Sanity check (L34):</strong> Final-layer Logit Lens logits match the model's actual output logits closely—max absolute error <code>1.27e-01</code> clean and <code>1.64e-01</code> without <code>&lt;bos&gt;</code> under <code>bfloat16</code>.
+            </div>
+          </article>
+
+          <!-- Protocol 02: DLA -->
+          <article class="protocol-card" id="proto-02">
+            <div class="protocol-card__header">
+              <div>
+                <div class="micro">Method 02 · Observational</div>
+                <h3 class="protocol-card__title">Direct Logit Attribution (DLA)</h3>
+              </div>
+              <div class="source-chips">
+                <a class="source-chip" href="./Logitz.py">Logitz.py <span class="source-chip__arrow">→</span></a>
+                <a class="source-chip" href="./residual_hook.py">residual_hook.py <span class="source-chip__arrow">→</span></a>
+              </div>
+            </div>
+            <p>
+              DLA decomposes how much each independent sub-component—Self-Attention (<code>post_attn</code>),
+              Multilayer Perceptron (<code>post_mlp</code>), Per-Layer Embeddings (<code>post_ple</code>), and
+              the initial residual state $x_0$—contributes to the logit difference between two target tokens
+              ($y_+$ and $y_-$) at <code>pos = -1</code> across all 35 layers ($l = 0, \dots, 34$).
+            </p>
+            <ol class="protocol-steps">
+              <li><strong>Component Write Capture:</strong> Hooks record <code>x0</code> (pre-hook on <code>layers[0]</code>), post-norm residual writes (<code>post_attention_layernorm</code>, <code>post_feedforward_layernorm</code>, <code>post_per_layer_input_norm</code>), and <code>res_id[L-1]</code>.</li>
+              <li><strong>Unembedding Direction:</strong> Index only the two target rows of $W_U$:
+                <div class="math-strip">$$u_{\text{diff}} = W_U[y_+] - W_U[y_-]$$</div>
+              </li>
+              <li><strong>Frozen Final RMSNorm:</strong> Compute $\sigma$ once from $x_{\text{final}} = \text{res\_id}[L-1]$ and fold $\gamma / \sigma$ (with $\gamma = \text{lm.norm.weight}$) into $u_{\text{diff}}$ to preserve linearity:
+                <div class="math-strip">$$\sigma = \sqrt{\text{mean}(x_{\text{final}}^2) + \epsilon}, \qquad w_{\text{eff}} = \frac{\gamma}{\sigma} \odot u_{\text{diff}}$$</div>
+              </li>
+              <li><strong>Layer Scalar Suffix Products:</strong> Because each Gemma 4 layer rescales its residual stream by a learned <code>layer_scalar</code> ($\alpha_l$), weight each layer by:
+                <div class="math-strip">$$S_l = \prod_{k=l}^{L-1} \alpha_k$$</div>
+              </li>
+              <li><strong>Component Attribution:</strong> Project $x_0$ and each sub-component onto $w_{\text{eff}}$:
+                <div class="math-strip">$$\text{DLA}_{x_0} = S_0 \cdot \langle w_{\text{eff}}, x_0 \rangle, \qquad \text{DLA}_{c,l} = S_l \cdot \langle w_{\text{eff}}, h_{c,l} \rangle \quad (c \in \{\text{attn}, \text{mlp}, \text{ple}\})$$</div>
+              </li>
+            </ol>
+            <div class="sanity-callout">
+              <strong>Pre-softcap sanity check:</strong> The sum of all DLAs matches the true pre-softcap logit difference $\langle u_{\text{diff}}, \text{RMSNorm}(x_{\text{final}}) \rangle$ with total absolute error <code>7.61e-03</code> clean and <code>2.78e-02</code> without <code>&lt;bos&gt;</code>.
+            </div>
+          </article>
+
+          <!-- Protocol 03: Causal Patching -->
+          <article class="protocol-card" id="proto-03">
+            <div class="protocol-card__header">
+              <div>
+                <div class="micro">Method 03 · Interventional</div>
+                <h3 class="protocol-card__title">Causal Activation &amp; Patching</h3>
+              </div>
+              <div class="source-chips">
+                <a class="source-chip" href="./causal.py">causal.py <span class="source-chip__arrow">→</span></a>
+                <a class="source-chip" href="./residual_hook.py">residual_hook.py <span class="source-chip__arrow">→</span></a>
+              </div>
+            </div>
+            <p>
+              Unlike observational tools, causal activation patching swaps cached activations between matched
+              clean and corrupted prompt pairs to test <strong>denoising</strong> (sufficiency: clean into corrupt)
+              and <strong>noising</strong> (necessity: corrupt into clean) at both <code>p_subj</code> and
+              <code>pos = -1</code>.
+            </p>
+            <ol class="protocol-steps">
+              <li><strong>Contrast Pair Validation:</strong> 15 candidate country–capital pairs (e.g., <code>"The capital of France is"</code> vs. <code>"The capital of Poland is"</code>) are tokenized with <code>&lt;bos&gt;</code> and filtered for equal length, single-token answers, and exactly one differing token position (<code>p_subj</code>). Aggregate plots further require $\Delta_{\text{clean}} &gt; 0$ and $\Delta_{\text{corrupt}} &lt; 0$ (14 valid pairs).</li>
+              <li><strong>Baseline Pre-Softcap Metric:</strong> Record normalized final vector $\hat{x}_{\text{final}}$ from <code>lm.norm</code> at <code>pred_pos = -1</code>:
+                <div class="math-strip">$$\Delta = \langle u_{\text{diff}}, \hat{x}_{\text{final}} \rangle$$</div>
+              </li>
+              <li><strong>Denoising Sweeps (Sufficiency):</strong> Replace <code>res_id[l]</code> in the corrupted pass with the clean vector at <code>p = p_subj</code> (Curve A) or <code>p = -1</code> (Curve B):
+                <div class="math-strip">$$\text{Recovery}_l = \frac{\Delta_{\text{patch},l} - \Delta_{\text{corrupt}}}{\Delta_{\text{clean}} - \Delta_{\text{corrupt}}}$$</div>
+              </li>
+              <li><strong>Downstream PLE Control:</strong> For $l &lt; 14$ (up to <code>kv_boundary = 15</code>), patch <code>res_id[l]</code> at <code>p_subj</code> together with every downstream <code>post_per_layer_input_norm</code> (<code>post_ple[k]</code>, $k \in \{l+1, \dots, 14\}$).</li>
+              <li><strong>Bidirectional Noising Check (Necessity):</strong> On the top $k = 5$ peak recovery layers for both positions, swap corrupted <code>res_id[l]</code> into the clean pass:
+                <div class="math-strip">$$\text{Disruption}_l = \frac{\Delta_{\text{clean}} - \Delta_{\text{noised},l}}{\Delta_{\text{clean}} - \Delta_{\text{corrupt}}}$$</div>
+              </li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Marquee Divider -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track">
+        <span><strong>PLATE 01–02</strong> &lt;BOS&gt; CALIBRATION COLLAPSE</span>
+        <span>·</span>
+        <span><strong>L03</strong> PLE GATEKEEPER (+0.72 STEP)</span>
+        <span>·</span>
+        <span><strong>L13 → L25</strong> SLIDING-ATTENTION CIRCUIT</span>
+        <span>·</span>
+        <span><strong>14</strong> MATCHED CAPITAL PAIRS</span>
+        <span>·</span>
+        <span><strong>PLATE 01–02</strong> &lt;BOS&gt; CALIBRATION COLLAPSE</span>
+        <span>·</span>
+        <span><strong>L03</strong> PLE GATEKEEPER (+0.72 STEP)</span>
+        <span>·</span>
+        <span><strong>L13 → L25</strong> SLIDING-ATTENTION CIRCUIT</span>
+        <span>·</span>
+        <span><strong>14</strong> MATCHED CAPITAL PAIRS</span>
+        <span>·</span>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SCENE 03 — CLIMAX / EMPIRICAL PLATES (#findings)
+         ═══════════════════════════════════════════════════════════════════ -->
+    <section class="scene scene--findings" id="findings">
+      <div class="grid-12">
+        <div class="findings__header">
+          <div class="micro micro--accent" data-scramble>02 — Findings</div>
+          <h2 class="display-title section-heading">
+            <em>Empirical</em> Plates &amp; Measurements
+          </h2>
+        </div>
+        <div class="findings__controls">
+          <span class="micro">Click any plate to inspect full-resolution</span>
+        </div>
+      </div>
+
+      <!-- Findings Block A: <bos> Impact -->
+      <div class="grid-12 findings-block">
+        <div class="findings-block__left">
+          <div class="micro">Part A · Logit Lens &amp; DLA</div>
+          <h3 class="finding-subtitle">Impact of the <code>&lt;bos&gt;</code> Token</h3>
+
+          <div class="segmented-toggle" role="tablist" aria-label="BOS state comparison" style="margin: 1rem 0 1.25rem;">
+            <button type="button" class="is-active" data-bos-mode="clean">With &lt;bos&gt;</button>
+            <button type="button" data-bos-mode="corrupt">No &lt;bos&gt;</button>
+          </div>
+
+          <!-- Clean Panel -->
+          <div class="bos-panel" data-bos-panel="clean">
+            <p class="finding-prose">
+              Clean prompt: <code>['&lt;bos&gt;', 'The', '▁capital', '▁of', '▁France', '▁is']</code>. The model
+              predicts the capital confidently at <code>pos = -1</code>.
+            </p>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Rank</th><th>Token</th><th class="num">Logit</th><th class="num">Prob</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="is-top"><td>1</td><td>' Paris'</td><td class="num">19.750</td><td class="num">0.9948</td></tr>
+                  <tr><td>2</td><td>' **'</td><td class="num">14.500</td><td class="num">0.0052</td></tr>
+                  <tr><td>3</td><td>'**'</td><td class="num">6.438</td><td class="num">0.0000</td></tr>
+                  <tr><td>4</td><td>' not'</td><td class="num">6.281</td><td class="num">0.0000</td></tr>
+                  <tr><td>5</td><td>' *'</td><td class="num">5.312</td><td class="num">0.0000</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="finding-prose">
+              <ul>
+                <li><strong>Logit Lens:</strong> <code>P(' Paris')</code> stays near zero through early/middle layers, rises after L27, and climbs sharply to <code>~0.99</code> at L34 (max abs error <code>1.27e-01</code>).</li>
+                <li><strong>DLA (<code>' Paris' - ' London'</code>):</strong> Attribution concentrates in <strong>L25–L34</strong> (<code>x0 = +0.000</code>), driven by MLP spikes at L27–L28 and L31 (offset at L32) and attention writes at L25, L31, and L33. True pre-softcap diff: <code>+30.75859</code> (sum <code>+30.75098</code>, err <code>7.61e-03</code>).</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Corrupt Panel -->
+          <div class="bos-panel" data-bos-panel="corrupt" hidden>
+            <p class="finding-prose">
+              Corrupted prompt (<code>&lt;bos&gt;</code> removed): <code>['The', '▁capital', '▁of', '▁France', '▁is']</code>.
+              Prediction and logit scale collapse at <code>pos = -1</code>.
+            </p>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Rank</th><th>Token</th><th class="num">Logit</th><th class="num">Prob</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="is-top"><td>1</td><td>' France'</td><td class="num">-8.562</td><td class="num">0.9974</td></tr>
+                  <tr><td>2</td><td>' not'</td><td class="num">-16.625</td><td class="num">0.0003</td></tr>
+                  <tr><td>3</td><td>' capital'</td><td class="num">-18.250</td><td class="num">0.0001</td></tr>
+                  <tr><td>4</td><td>' and'</td><td class="num">-18.250</td><td class="num">0.0001</td></tr>
+                  <tr><td>5</td><td>' to'</td><td class="num">-18.250</td><td class="num">0.0001</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="finding-prose">
+              <ul>
+                <li><strong>Logit Collapse:</strong> The model repeats <code>' France'</code> (<code>p = 0.9974</code>) with all top-5 logits shifted negative (<code>-8.562</code> to <code>-18.250</code>).</li>
+                <li><strong>Logit Lens:</strong> Both target probabilities drop to the 10<sup>-5</sup> scale—<code>P(' London')</code> briefly peaks around <code>1.6e-5</code> near L17, while <code>P(' Paris')</code> reaches <code>~3e-6</code> at L34 (err <code>1.64e-01</code>).</li>
+                <li><strong>DLA:</strong> True pre-softcap diff drops from <code>+30.75859</code> to <code>+6.96891</code> (sum <code>+6.94107</code>, err <code>2.78e-02</code>). Late MLP writes shrink; L34 attention pushes positive while L34 MLP pulls negative.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="findings-block__right">
+          <figure class="plate-frame plate-reveal">
+            <div class="plate-frame__head">
+              <span class="micro">Plates 01 &amp; 02 · Interactive Wipe Comparison</span>
+              <button type="button" class="plate-frame__zoom" data-zoom-src="./Plots/dla_logit_lens.png" data-zoom-title="PLATE 01 — LOGIT LENS &amp; DLA (WITH <BOS>)">Inspect Clean ↗</button>
+            </div>
+            <div class="bos-wipe" aria-label="Clean vs Corrupted BOS wipe comparison">
+              <span class="bos-wipe__tag bos-wipe__tag--left">With &lt;bos&gt;</span>
+              <span class="bos-wipe__tag bos-wipe__tag--right">No &lt;bos&gt;</span>
+              <img src="./Plots/dla_logit_lens.png" alt="Logit Lens and DLA clean run with BOS token" />
+              <div class="bos-wipe__overlay" id="bosOverlay">
+                <img src="./Plots/dla_logit_lens_corrupted.png" alt="Logit Lens and DLA corrupted run without BOS token" />
+              </div>
+              <div class="bos-wipe__divider" id="bosDivider"></div>
+            </div>
+            <div class="bos-slider-row">
+              <span class="micro">Scrub Wipe</span>
+              <input type="range" id="bosSlider" min="0" max="100" value="0" aria-label="Wipe between clean and corrupted BOS plots" />
+              <span class="micro" id="bosWipePct" style="min-width:34px; text-align:right;">0%</span>
+              <button type="button" class="plate-frame__zoom" data-zoom-src="./Plots/dla_logit_lens_corrupted.png" data-zoom-title="PLATE 02 — LOGIT LENS &amp; DLA (WITHOUT <BOS>)">Corrupt ↗</button>
+            </div>
+            <figcaption class="plate-frame__caption">
+              Clean (<code>+30.75859</code> pre-softcap diff, <code>P(' Paris') ≈ 0.99</code>) vs. corrupted without <code>&lt;bos&gt;</code> (<code>+6.96891</code> diff, probabilities collapsed to 10<sup>-5</sup>).
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Findings Block B: Causal Patching -->
+      <div class="grid-12 findings-block">
+        <div class="findings-block__left">
+          <div class="micro">Part B · Causal Activation &amp; Patching</div>
+          <h3 class="finding-subtitle">Subject vs. Final Token Split</h3>
+
+          <div class="segmented-toggle" role="tablist" aria-label="Patching view selector" style="margin: 1rem 0 1.25rem;">
+            <button type="button" class="is-active" data-patch-mode="single">Single Pair</button>
+            <button type="button" data-patch-mode="aggregate">14-Pair Aggregate</button>
+          </div>
+
+          <div class="patch-panel" data-patch-panel="single">
+            <p class="finding-prose">
+              Single pair: <code>' Paris'</code> vs. <code>' Warsaw'</code> (<code>p_subj = 4</code>, <code>len = 6</code>,
+              $\Delta_{\text{clean}} = +32.167$, $\Delta_{\text{corrupt}} = -56.974$).
+            </p>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Metric</th><th class="num">L0..14</th><th class="num">L15..34</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>p_subj</code> mean recovery</td><td class="num">+0.6962</td><td class="num">+0.0000</td></tr>
+                  <tr><td><code>pos = -1</code> mean recovery</td><td class="num">+0.0624</td><td class="num">+0.5537</td></tr>
+                  <tr class="is-top"><td><code>p_subj + PLE</code> mean</td><td class="num">+0.9300</td><td class="num">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="finding-prose">
+              <ul>
+                <li><strong><code>p_subj</code> top layers:</strong> Peak denoising with super-recovery at <strong>L8–L12</strong> (<code>L12 = +1.158</code>, <code>L11 = +1.126</code>, <code>L10 = +1.088</code>, <code>L09 = +1.070</code>, <code>L08 = +1.028</code>). Noising disruption peaks at <code>L12 (+0.852)</code> and <code>L11 (+0.762)</code>, dipping across <code>L8–L10 (+0.374 to +0.485)</code>.</li>
+                <li><strong><code>pos = -1</code> top layers:</strong> Denoising and noising track closely at <strong>L34–L31</strong> (<code>0.940–1.000</code>), with a sudden jump at <strong>L25</strong> (<code>denoise = +0.903</code>, <code>noise = +0.715</code>).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="patch-panel" data-patch-panel="aggregate" hidden>
+            <p class="finding-prose">
+              Across all <strong>14 valid equal-length country–capital pairs</strong> (15th candidate skipped in validation),
+              the structural separation replicates with tight variance at the key transitions:
+            </p>
+            <div class="finding-prose">
+              <ul>
+                <li><strong><code>p_subj</code> plain:</strong> Squashed across L0–L2 (<code>~0.09–0.14</code> mean), jumps at L3 (<code>~0.42</code> mean), peaks at L12 (<code>~1.00</code>), collapses past L13, and hits exact <code>0.0</code> from L14 onward.</li>
+                <li><strong><code>p_subj + PLE (l+1..14)</code>:</strong> Sits pinned near <strong><code>~1.00</code></strong> from L0 continuously through L12.</li>
+                <li><strong><code>pos = -1</code>:</strong> Flat near <code>0.0</code> through L24, then leaps vertically to <strong><code>~0.83</code> mean at L25</strong> before climbing to <code>1.00</code> at L34.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="findings-block__right">
+          <div class="patch-panel" data-patch-panel="single">
+            <figure class="plate-frame plate-reveal">
+              <div class="plate-frame__head">
+                <span class="micro">Plate 03 · Single Pair Patching (' Paris' → ' Warsaw')</span>
+                <button type="button" class="plate-frame__zoom" data-zoom-src="./Plots/phase3_patching_single.png" data-zoom-title="PLATE 03 — CAUSAL PATCHING (' PARIS' → ' WARSAW')">Zoom ↗</button>
+              </div>
+              <div class="plate-frame__viewport" data-zoom-src="./Plots/phase3_patching_single.png" data-zoom-title="PLATE 03 — CAUSAL PATCHING (' PARIS' → ' WARSAW')">
+                <img src="./Plots/phase3_patching_single.png" alt="Phase 3 causal activation patching single pair Paris to Warsaw" />
+              </div>
+              <figcaption class="plate-frame__caption">
+                Top: normalized recovery curves for <code>p_subj</code> plain, <code>pos = -1</code>, and <code>p_subj + downstream PLE</code>. Bottom: bidirectional sufficiency vs. necessity check on peak layers.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="patch-panel" data-patch-panel="aggregate" hidden>
+            <figure class="plate-frame">
+              <div class="plate-frame__head">
+                <span class="micro">Plate 04 · Aggregate Across 14 Matched Pairs</span>
+                <button type="button" class="plate-frame__zoom" data-zoom-src="./Plots/phase3_patching_aggregate.png" data-zoom-title="PLATE 04 — AGGREGATE CAUSAL PATCHING (14 PAIRS)">Zoom ↗</button>
+              </div>
+              <div class="plate-frame__viewport" data-zoom-src="./Plots/phase3_patching_aggregate.png" data-zoom-title="PLATE 04 — AGGREGATE CAUSAL PATCHING (14 PAIRS)">
+                <img src="./Plots/phase3_patching_aggregate.png" alt="Phase 3 causal activation patching aggregate across 14 matched pairs" />
+              </div>
+              <figcaption class="plate-frame__caption">
+                Mean ± SD normalized recovery across 14 equal-length capital pairs confirming the L12→L14 cliff, the L0–L12 <code>+PLE</code> pin at 1.0, and the L24→L25 jump.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <!-- L3 Gatekeeper Callout -->
+      <div class="gatekeeper-strip" id="gatekeeper">
+        <div class="gatekeeper-strip__grid">
+          <div class="gatekeeper-strip__col-a">
+            <div class="micro micro--accent">Early-Layer PLE Dynamics</div>
+            <h3 class="finding-subtitle" style="margin-top:0.5rem;">The Layer 3 Gatekeeper</h3>
+            <p class="finding-prose">
+              Because every dot on the x-axis is an independent forward pass, <code>post_ple[3]</code> (carrying
+              the corrupted subject token, e.g., <code>"Poland"</code>) acts like a reset switch at Layer 3.
+              Plain runs at L0–L2 are not gradually accumulating a signal that pays off at L3—all three are
+              trapped upstream of the same single wall.
+            </p>
+            <div class="step-bars" aria-label="Plain recovery across L0 to L3">
+              <div class="step-bar-row"><span>L0 plain</span><div class="step-bar-track"><div class="step-bar-fill" style="width:11%;"></div></div><span>~0.11</span></div>
+              <div class="step-bar-row"><span>L1 plain</span><div class="step-bar-track"><div class="step-bar-fill" style="width:15%;"></div></div><span>~0.15</span></div>
+              <div class="step-bar-row"><span>L2 plain</span><div class="step-bar-track"><div class="step-bar-fill" style="width:17%;"></div></div><span>~0.17</span></div>
+              <div class="step-bar-row"><span>L3 plain</span><div class="step-bar-track"><div class="step-bar-fill step-bar-fill--jump" style="width:89%;"></div></div><span><strong>~0.89</strong></span></div>
+              <div class="step-bar-row"><span>L0 +PLE</span><div class="step-bar-track"><div class="step-bar-fill step-bar-fill--jump" style="width:100%;"></div></div><span><strong>~1.00</strong></span></div>
+            </div>
+          </div>
+
+          <div class="gatekeeper-strip__col-b">
+            <div class="micro">Causal Proof Isolating <code>post_ple[3]</code></div>
+            <p class="finding-prose" style="margin-top:0.65rem;">
+              The <code>+PLE</code> curve at <code>l = 0</code> (<code>~1.00</code>) succeeds not because it patches
+              L0's PLE (<code>res_id[0]</code> already contains it), but because <code>extra_hooks</code> patches
+              <code>post_ple[1..14]</code>, disarming <strong>L3</strong>. And between <code>l = 2</code> plain
+              (<code>~0.17</code>) and <code>l = 3</code> plain (<code>~0.89</code>):
+            </p>
+            <ul class="finding-prose" style="padding-left:1.2rem; display:flex; flex-direction:column; gap:0.45rem;">
+              <li>Entering Layer 3, tokens <code>0..3</code> (<code>&lt;bos&gt; The capital of</code>) are identical between clean and corrupt, and token <code>4</code> (<code>p_subj</code>) was just patched to clean.</li>
+              <li>Because attention is causal, <code>self_attn[3]</code> at <code>p_subj</code> reads only tokens <code>0..4</code> → <strong>100% identical</strong> to clean.</li>
+              <li>Because <code>mlp[3]</code> is position-wise, it is also <strong>100% identical</strong> to clean.</li>
+              <li>Therefore, inside Layer 3 at <code>p_subj</code>, the <strong>only</strong> corrupted signal separating <code>~0.17</code> from <code>~0.89</code> is <code>post_ple[3]</code>.</li>
+            </ul>
+            <p class="finding-prose" style="margin-top:0.85rem;">
+              <strong>Open caveat:</strong> This does not yet separate whether <code>post_ple[3]</code> has an
+              unusually large norm / <code>layer_scalar</code> on its own or is amplified by a downstream nonlinear
+              switch (such as Layer 4). Checking the per-layer perturbation ratio resolves both hypotheses:
+            </p>
+            <pre class="code-block"><code>for l in range(15):
+    diff_norm = (clean_cache["post_ple"][l][0, p_subj] - corrupt_cache["post_ple"][l][0, p_subj]).norm().item()
+    res_norm  = clean_cache["res_id"][l][0, p_subj].norm().item()
+    alpha     = inst.lm.layers[l].layer_scalar.item()
+    print(f"L{l:02d} | ||Δpost_ple||={diff_norm:6.2f} | ||res_id||={res_norm:6.2f} | ratio={diff_norm/res_norm:.3f} | alpha={alpha:.3f}")</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SCENE 04 — DECELERATION / 6-PART CIRCUIT DISSECTION (#discussion)
+         ═══════════════════════════════════════════════════════════════════ -->
+    <section class="scene scene--discussion" id="discussion">
+      <div class="grid-12">
+        <div class="discussion__header">
+          <div class="micro micro--accent" data-scramble>03 — Discussion</div>
+          <h2 class="display-title section-heading">
+            Six-Part Circuit <em>Dissection</em>
+          </h2>
+        </div>
+
+        <div class="discussion__sticky">
+          <div class="circuit-panel">
+            <div class="micro">Interactive Schematic · Click nodes to jump</div>
+            <svg class="circuit-svg" viewBox="0 0 360 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Signal Arcs -->
+              <path class="circuit-arc" data-arc="arc-ple" d="M 88 52 C 28 70, 28 118, 88 134" stroke="#FF4500" stroke-width="1.6" stroke-dasharray="4 3" />
+              <path class="circuit-arc" data-arc="arc-kv" d="M 272 136 C 324 148, 324 176, 272 184" stroke="#141210" stroke-width="1.5" />
+              <path class="circuit-arc" data-arc="arc-slide" d="M 180 162 C 330 162, 330 236, 180 236" stroke="#FF4500" stroke-width="2" />
+              <path class="circuit-arc" data-arc="arc-tail" d="M 180 250 L 180 280" stroke="#141210" stroke-width="1.4" stroke-dasharray="3 3" />
+
+              <!-- KV Boundary Line -->
+              <line x1="16" y1="196" x2="344" y2="196" stroke="#FF4500" stroke-opacity="0.55" stroke-dasharray="5 4" />
+              <text x="20" y="191" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#FF4500">L14 | L15 SHARED KV BOUNDARY</text>
+
+              <!-- Nodes -->
+              <g class="circuit-node" data-node="L03" data-jump="#disc-03">
+                <rect x="88" y="34" width="184" height="32" fill="#F5F1E8" stroke="#141210" />
+                <text x="180" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#141210">L03 · PLE GATEKEEPER (+0.72)</text>
+              </g>
+
+              <g class="circuit-node" data-node="L12" data-jump="#disc-04">
+                <rect x="88" y="106" width="184" height="28" fill="#F5F1E8" stroke="#141210" />
+                <text x="180" y="124" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#141210">L12 · PEAK +1.154 (HYBRID)</text>
+              </g>
+
+              <g class="circuit-node is-active" data-node="L13" data-jump="#disc-01">
+                <rect x="88" y="140" width="184" height="28" fill="rgba(255,69,0,0.12)" stroke="#FF4500" stroke-width="1.5" />
+                <text x="180" y="158" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#141210" font-weight="600">L13 · SLIDING KV WRITER</text>
+              </g>
+
+              <g class="circuit-node" data-node="L14" data-jump="#disc-01">
+                <rect x="88" y="170" width="184" height="20" fill="#F5F1E8" stroke="#141210" stroke-opacity="0.5" />
+                <text x="180" y="183" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#141210">L14 · FULL KV (~0.04 → 0.00)</text>
+              </g>
+
+              <g class="circuit-node" data-node="L24" data-jump="#disc-02">
+                <rect x="88" y="206" width="184" height="20" fill="#F5F1E8" stroke="#141210" stroke-opacity="0.5" />
+                <text x="180" y="219" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#141210">L24 · FULL (head_dim=512)</text>
+              </g>
+
+              <g class="circuit-node" data-node="L25" data-jump="#disc-02">
+                <rect x="88" y="228" width="184" height="28" fill="rgba(255,69,0,0.12)" stroke="#FF4500" stroke-width="1.5" />
+                <text x="180" y="246" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#141210" font-weight="600">L25 · SLIDING READER (+0.903)</text>
+              </g>
+
+              <g class="circuit-node" data-node="L34" data-jump="#disc-06">
+                <rect x="88" y="274" width="184" height="28" fill="#F5F1E8" stroke="#141210" />
+                <text x="180" y="292" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#141210">L34 · IDENTITY TRAP (1.000)</text>
+              </g>
+            </svg>
+            <div class="circuit-readout" id="circuitReadout"></div>
+          </div>
+        </div>
+
+        <div class="discussion__cards">
+          <article class="dissection-card is-active" id="disc-01" data-disc="01">
+            <div class="dissection-card__meta">
+              <span class="micro micro--accent">01 · L12 → L13 → L14</span>
+              <span class="micro">Split KV Bank</span>
+            </div>
+            <h3 class="dissection-card__title">The Early Cliff (L12 → L13 → L14)</h3>
+            <p>
+              Although the L14|L15 KV boundary might suggest that patching <code>p_subj</code> should stay
+              effective through L14 before collapsing at L15, Curve A instead peaks at <strong>+1.154 at L12</strong>,
+              plunges to <strong>~0.04 at L13</strong>, and hits <strong>0.0000 at L14</strong>.
+            </p>
+            <p>
+              This cliff is an off-by-one interaction between forward hooks on <code>res_id[l]</code> and Gemma 4 E2B's
+              <strong>split KV bank</strong>. The model alternates four sliding-attention layers with one full-attention
+              layer (L4, L9, L14, L19, L24, L29, L34 are full; the rest are sliding), and its 20 shared layers (L15–L34)
+              reuse K/V from the last non-shared layer of the matching type: <strong>L13</strong> freezes the shared
+              sliding KV cache; <strong>L14</strong> freezes the shared full KV cache.
+            </p>
+            <ul>
+              <li><strong>Patching <code>res_id[12]</code></strong> alters the input to L13, updating <em>both</em> L13's sliding KV bank and L14's full KV bank → <code>+1.154</code>.</li>
+              <li><strong>Patching <code>res_id[13]</code></strong> runs after L13 has already frozen the sliding KV bank with <code>"Poland"</code>, updating only L14's full KV bank → <code>~0.04</code>.</li>
+              <li><strong>Patching <code>res_id[14]</code></strong> runs after both KV banks are frozen; no later attention layer reads <code>p_subj</code>'s residual stream again → exact <code>0.0000</code>.</li>
+            </ul>
+            <p>
+              <strong>Takeaway:</strong> roughly <strong>97% of the subject identity (<code>"France"</code>)</strong>
+              used by the upper half of the model lives in L13's sliding KV bank, not L14's global KV bank.
+            </p>
+          </article>
+
+          <article class="dissection-card" id="disc-02" data-disc="02">
+            <div class="dissection-card__meta">
+              <span class="micro micro--accent">02 · L24 → L25</span>
+              <span class="micro">Sliding Reader</span>
+            </div>
+            <h3 class="dissection-card__title">The L24 → L25 Vertical Wall on <code>pos = -1</code></h3>
+            <p>
+              On Curve B (<code>pos = -1</code>), recovery creeps to only <code>~0.21</code> by L24 and then leaps in
+              a single layer to <strong><code>+0.903</code> at L25</strong>. This mirrors the architectural transition
+              from <strong>L24</strong> (full-attention, <code>global_head_dim = 512</code>) to <strong>L25</strong>
+              (sliding-attention, <code>head_dim = 256</code>).
+            </p>
+            <ul>
+              <li><strong>Patching <code>res_id[24]</code></strong> (input to L25) only recovers <code>~0.21</code> because once L25 executes, its fresh <code>q_proj</code> queries the corrupted <code>"Poland"</code> sliding KV bank from L13 and overwrites <code>pos = -1</code> toward <code>"Warsaw"</code>.</li>
+              <li><strong>Patching <code>res_id[25]</code></strong> (output of L25) jumps to <code>+0.903</code> because it intervenes <em>after</em> L25 has already pulled <code>"France"</code> out of L13's sliding KV bank and processed it through L25's attention and MLP blocks.</li>
+            </ul>
+            <p>
+              Findings 01 and 02 expose both ends of the same <strong>sliding-attention circuit</strong>:
+              <strong>L13 (sliding writer) → L25 (sliding reader)</strong>.
+            </p>
+          </article>
+
+          <article class="dissection-card" id="disc-03" data-disc="03">
+            <div class="dissection-card__meta">
+              <span class="micro micro--accent">03 · L2 → L3</span>
+              <span class="micro">PLE Re-Anchor</span>
+            </div>
+            <h3 class="dissection-card__title">Step-Function PLE Resistance (L2 → L3)</h3>
+            <p>
+              Comparing the three early-layer interventions shows that PLE resistance is not a smooth decay—it is a
+              sharp step at Layer 3:
+            </p>
+            <ul>
+              <li><code>res_id[2]</code> plain (L3–L14 PLEs corrupted): <strong><code>+0.1707</code></strong></li>
+              <li><code>res_id[3]</code> plain (skips L3's PLE; L4–L14 corrupted): <strong><code>~0.89</code></strong></li>
+              <li><code>res_id[2] + downstream PLE L3..14</code>: <strong><code>+1.0103</code></strong></li>
+            </ul>
+            <p>
+              Skipping L3's PLE alone recovers roughly <strong>72 percentage points</strong> (<code>0.17 → 0.89</code>),
+              whereas all downstream PLEs across L4–L14 reclaim only <code>~10%</code> (<code>0.89 → 1.01</code>).
+              Layer 3 acts as the model's dominant token-identity re-anchor.
+            </p>
+          </article>
+
+          <article class="dissection-card" id="disc-04" data-disc="04">
+            <div class="dissection-card__meta">
+              <span class="micro micro--accent">04 · L8 → L12</span>
+              <span class="micro">Super-Recovery</span>
+            </div>
+            <h3 class="dissection-card__title">Super-Recovery (<code>&gt; 1.0</code>) on <code>p_subj</code></h3>
+            <p>
+              On the <code>p_subj + downstream PLE</code> curve, recovery sits at <code>1.00</code> at L0 and climbs to
+              <strong><code>+1.154</code> at L12</strong>—exceeding the true clean <code>"France"</code> prompt's
+              logit margin (<code>+32.858</code>).
+            </p>
+            <ul>
+              <li><strong>Tokens <code>0..3</code></strong> (<code>&lt;bos&gt; The capital of</code>): causal with identical inputs → identical to clean.</li>
+              <li><strong>Token <code>4</code></strong> (<code>p_subj</code>): patched to clean at L12 with L13–L14 PLEs patched → K,V identical to clean.</li>
+              <li><strong>Token <code>5</code></strong> (<code>pos = -1</code>, <code>"is"</code>): in the L0 <code>+PLE</code> run, <code>"is"</code> saw <code>"France"</code> for L1–L12 (<code>1.00</code>). In the L12 <code>+PLE</code> run, <code>"is"</code> saw <code>"Poland"</code> across L0–L12 and then suddenly queried <code>"France"</code> in L13's KV bank.</li>
+            </ul>
+            <p>
+              The <code>+0.154</code> overshoot is an <strong>off-distribution hybrid interference effect</strong> from
+              either final RMSNorm scaling (smaller $\sigma$ inflating $\gamma/\sigma$) or asymmetric suppression of
+              <code>"Warsaw"</code> by early <code>"Poland"</code> features on <code>"is"</code>.
+            </p>
+          </article>
+
+          <article class="dissection-card" id="disc-05" data-disc="05">
+            <div class="dissection-card__meta">
+              <span class="micro micro--accent">05 · L8 → L10</span>
+              <span class="micro">Asymmetry</span>
+            </div>
+            <h3 class="dissection-card__title">Sufficiency vs. Necessity Asymmetry (<code>p_subj</code> L8–L10)</h3>
+            <p>
+              At L10, denoising (<code>"France"</code> → <code>"Poland"</code>) scores <strong><code>+1.084</code></strong>,
+              while noising (<code>"Poland"</code> → <code>"France"</code>) scores only <strong><code>+0.382</code></strong>
+              before climbing to <code>+0.754</code> (L11) and <strong><code>+0.857</code></strong> (L12).
+            </p>
+            <ol>
+              <li><strong>Baseline margin asymmetry:</strong> <code>delta_clean = +32.858</code> vs. <code>delta_corrupt = -56.204</code> (gap <code>89.062</code>). Crossing zero—a complete flip from <code>"Paris"</code> to <code>"Warsaw"</code>—already occurs at <code>32.858 / 89.062 = 0.369</code>. Thus L10's <code>delta = -1.186</code> has already flipped the prediction.</li>
+              <li><strong>Downstream clean PLE rescue:</strong> In noising runs, clean <code>"France"</code> PLEs at L11 and L12 remain active and partially rescue <code>"France"</code> before L13 freezes the KV cache. Noise at L11–L12 bypasses them and disruption snaps back to <code>+0.857</code>.</li>
+            </ol>
+          </article>
+
+          <article class="dissection-card" id="disc-06" data-disc="06">
+            <div class="dissection-card__meta">
+              <span class="micro micro--accent">06 · L25 → L34</span>
+              <span class="micro">Top-Peak Trap</span>
+            </div>
+            <h3 class="dissection-card__title">The Top-Peak Trap &amp; L25–L30 Plateau</h3>
+            <p>
+              Ranking <strong>L34</strong> (<code>1.000 / 1.000</code>) and <strong>L33</strong>
+              (<code>0.996 / 0.996</code>) as the highest <code>pos = -1</code> layers is a methodological artifact:
+              <code>res_id[34]</code> is the final vector immediately before <code>lm_head(norm(x))</code>, so
+              replacing it with the clean final state must return <code>1.000</code> <strong>by mathematical identity</strong>.
+            </p>
+            <p>
+              Because patching <code>res_id[l]</code> measures cumulative information from L0–$l$, causal contribution
+              belongs to the <strong>first difference</strong> $R(l) - R(l - 1)$—which crowns <strong>L25
+              (<code>+0.69</code>)</strong>, not L34 (<code>+0.004</code>). The flat <strong><code>~0.90</code>
+              plateau across L25–L30</strong> shows Layers 26–30 contribute almost zero net
+              <code>"Paris" - "Warsaw"</code> shift, coasting on L25's readout until L31–L33 apply a final polish
+              (<code>0.90 → 1.00</code>).
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SCENE 05 — RESOLUTION / COLOPHON (#colophon)
+         ═══════════════════════════════════════════════════════════════════ -->
+    <footer class="scene scene--colophon" id="colophon">
+      <div class="colophon__watermark" id="colophonWatermark" aria-hidden="true">G4-E2B</div>
+      <div class="grid-12">
+        <div class="colophon__headline-wrap">
+          <div class="micro" style="color:var(--bone-on-ink); margin-bottom:0.85rem;">04 — Repository &amp; Artifacts</div>
+          <h2 class="display-title colophon__headline">
+            <span class="line-mask"><span>Source</span></span>
+            <span class="line-mask"><span><em>Index</em></span></span>
+          </h2>
+        </div>
+
+        <div class="colophon__directory">
+          <div class="micro" style="color:var(--bone-on-ink);">Experiment Files</div>
+          <ul class="file-list">
+            <li><a href="./dum_e.md"><span>dum_e.md</span><span>Draft</span></a></li>
+            <li><a href="./Logitz.py"><span>Logitz.py</span><span>Lens + DLA</span></a></li>
+            <li><a href="./causal.py"><span>causal.py</span><span>Patching</span></a></li>
+            <li><a href="./residual_hook.py"><span>residual_hook.py</span><span>Hooks</span></a></li>
+            <li><a href="./loader.py"><span>loader.py</span><span>Model</span></a></li>
+            <li><a href="./LICENSE"><span>LICENSE</span><span>MIT</span></a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="colophon__bar micro">
+        <span>Gemma4Interp · Mechanistic Interpretability Monograph</span>
+        <span>Built from empirical runs on Gemma 4 E2B (bfloat16)</span>
+        <a href="#abstract" data-magnetic>Back to L00 ↑</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- z-50: Archival Plate Lightbox Modal -->
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Plate inspection modal">
+    <div class="lightbox__panel">
+      <div class="lightbox__head">
+        <span class="micro" id="lightboxTitle">PLATE INSPECTION</span>
+        <button type="button" class="lightbox__close" id="lightboxClose">Close [Esc]</button>
+      </div>
+      <img id="lightboxImg" src="" alt="" />
+    </div>
+  </div>
+
+  <!-- Scripts (deferred; full page remains readable if offline) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="./audio.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>

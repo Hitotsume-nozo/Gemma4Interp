@@ -1,0 +1,17 @@
+{
+  "pass": true,
+  "score": 0.6,
+  "hard_failures": [],
+  "soft_failures": [
+    "Scene 01 (L31): 'subtle' not attached to a number in 'subtle parallax on hero decorative L0–L34 schematic SVG' (parenthetical has y: 0% -> 14%, scrub: 1s, but remove 'subtle') [-0.1]",
+    "Scene 03 (L62): unquantified 'cleanly' in 'tables scroll cleanly within overflow-x: auto.' (specify scroll-behavior/scrollbar/overscroll) [non-rubric note]",
+    "Scene 03 (L59): exit/handoff 'wipes upward (clip-path, 0.7s, power4.out)' omits explicit inset() start/end values and ScrollTrigger start threshold [minor spec gap]",
+    "Scene 02 (L50): reduced-motion omits explicitly clearing rotateZ(0deg) on the ±0.35deg formula strips [minor spec gap]",
+    "Scene 04 (L68): 'subtle' not attached to a number in 'alternating subtle horizontal indents (0% and 3%)' (remove 'subtle'; 0%/3% already given) [-0.1]",
+    "Scene 04 (L72): unquantified 'cleanly' in 'fading cleanly into Act V colophon band.' (specify opacity target, duration, and easing) [non-rubric note]",
+    "Scene 05 (L83): 'subtle' not attached to a number in 'subtle footer parallax watermark' (parenthetical has y: -4vh -> 2vh, opacity: 0.05 -> 0.09, but remove 'subtle') [-0.1]",
+    "Scene 05 (L85): 'smoothly' not attached to a number in 'scrolls smoothly via Lenis (duration: 1.4s)' (replace with explicit easing curve reference) [-0.1]",
+    "Global Architecture (L98): quotes literal banned words ('elevate, unlock, seamless, delve, embark, timeless, unforgettable, where X meets Y') inside the prohibition rule — semantically compliant (not copy), so banned_words passes, but may trip naive grep validators [note]"
+  ],
+  "feedback": "Delete the 3 redundant 'subtle' adjectives (S01 L31, S04 L68, S05 L83), replace 'smoothly' (S05 L85) and unquantified 'cleanly' (S03 L62, S04 L72) with explicit easing/opacity/scroll tokens, add clip-path inset() bounds to S03 exit and rotateZ(0deg) to S02 reduced-motion, and avoid quoting literal banned words on L98."
+}
