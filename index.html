@@ -62,7 +62,8 @@
       <div class="grid-12">
         <div class="hero__kicker micro">
           <span class="micro--accent" data-scramble>Monograph No. 01</span>
-          <span>Mechanistic Interpretability</span>
+          <span>google/gemma-4-E2B-it</span>
+          <span>Raw Completion · No Chat Template</span>
           <span>bfloat16 · 35 Decoder Layers</span>
         </div>
 
@@ -105,10 +106,11 @@
         <blockquote class="hero__abstract">
           <div class="micro" style="margin-bottom:0.6rem;">00 — Abstract</div>
           <p>
-            This is a short experiment run on the small language model Gemma 4 E2B to understand its attention
-            and residual-stream mechanics through observational tools—Direct Logit Attribution (DLA) and
-            Logit Lens—explaining top-probability predictions inside each decoder layer alongside the impact
-            of Beginning of Sequence (<code>&lt;bos&gt;</code>) tokens on top-<em>k</em> logits and layer activations.
+            This is a short experiment run on <code>google/gemma-4-E2B-it</code> using <strong>raw next-token
+            completion (no chat template)</strong> to understand its attention and residual-stream mechanics
+            through observational tools—Direct Logit Attribution (DLA) and Logit Lens—explaining top-probability
+            predictions inside each decoder layer alongside the impact of Beginning of Sequence
+            (<code>&lt;bos&gt;</code>) tokens on top-<em>k</em> logits and layer activations.
           </p>
           <p>
             In parallel, causal activation patching (noising and denoising) probes the effect of per-layer
@@ -359,7 +361,7 @@
             <div class="finding-prose">
               <ul>
                 <li><strong>Logit Lens:</strong> <code>P(' Paris')</code> stays near zero through early/middle layers, rises after L27, and climbs sharply to <code>~0.99</code> at L34 (max abs error <code>1.27e-01</code>).</li>
-                <li><strong>DLA (<code>' Paris' - ' London'</code>):</strong> Attribution concentrates in <strong>L25–L34</strong> (<code>x0 = +0.000</code>), driven by MLP spikes at L27–L28 and L31 (offset at L32) and attention writes at L25, L31, and L33. True pre-softcap diff: <code>+30.75859</code> (sum <code>+30.75098</code>, err <code>7.61e-03</code>).</li>
+                <li><strong>DLA (<code>' Paris' - ' London'</code>):</strong> Attribution concentrates in <strong>L25–L34</strong> (<code>x0 = +0.000</code>), driven by MLP spikes at L27–L28 and L31 (offset at L32) and attention writes at L25, L31, and L33. Crucially, <strong>Layers 0–19 appear near-zero not because early layers do no work</strong>, but because the <code>layer_scalar</code> suffix products $S_l = \prod_{k=l}^{L-1} \alpha_k$ exponentially damp early residual writes—making DLA blind to early layers (L0–L14) that causal patching proves are necessary. True pre-softcap diff: <code>+30.75859</code> (sum <code>+30.75098</code>, err <code>7.61e-03</code>).</li>
               </ul>
             </div>
           </div>
@@ -521,9 +523,9 @@
             <div class="step-bars" aria-label="Plain recovery across L0 to L3">
               <div class="step-bar-row"><span>L0 plain</span><div class="step-bar-track"><div class="step-bar-fill" style="width:11%;"></div></div><span>~0.11</span></div>
               <div class="step-bar-row"><span>L1 plain</span><div class="step-bar-track"><div class="step-bar-fill" style="width:15%;"></div></div><span>~0.15</span></div>
-              <div class="step-bar-row"><span>L2 plain</span><div class="step-bar-track"><div class="step-bar-fill" style="width:17%;"></div></div><span>~0.17</span></div>
+              <div class="step-bar-row"><span>L2 plain</span><div class="step-bar-track"><div class="step-bar-fill" style="width:19.5%;"></div></div><span>+0.1946</span></div>
               <div class="step-bar-row"><span>L3 plain</span><div class="step-bar-track"><div class="step-bar-fill step-bar-fill--jump" style="width:89%;"></div></div><span><strong>~0.89</strong></span></div>
-              <div class="step-bar-row"><span>L0 +PLE</span><div class="step-bar-track"><div class="step-bar-fill step-bar-fill--jump" style="width:100%;"></div></div><span><strong>~1.00</strong></span></div>
+              <div class="step-bar-row"><span>L2 +PLE</span><div class="step-bar-track"><div class="step-bar-fill step-bar-fill--jump" style="width:100%;"></div></div><span><strong>+1.0055</strong></span></div>
             </div>
           </div>
 
@@ -533,13 +535,13 @@
               The <code>+PLE</code> curve at <code>l = 0</code> (<code>~1.00</code>) succeeds not because it patches
               L0's PLE (<code>res_id[0]</code> already contains it), but because <code>extra_hooks</code> patches
               <code>post_ple[1..14]</code>, disarming <strong>L3</strong>. And between <code>l = 2</code> plain
-              (<code>~0.17</code>) and <code>l = 3</code> plain (<code>~0.89</code>):
+              (<code>+0.1946</code>) and <code>l = 3</code> plain (<code>~0.89</code>):
             </p>
             <ul class="finding-prose" style="padding-left:1.2rem; display:flex; flex-direction:column; gap:0.45rem;">
               <li>Entering Layer 3, tokens <code>0..3</code> (<code>&lt;bos&gt; The capital of</code>) are identical between clean and corrupt, and token <code>4</code> (<code>p_subj</code>) was just patched to clean.</li>
               <li>Because attention is causal, <code>self_attn[3]</code> at <code>p_subj</code> reads only tokens <code>0..4</code> → <strong>100% identical</strong> to clean.</li>
               <li>Because <code>mlp[3]</code> is position-wise, it is also <strong>100% identical</strong> to clean.</li>
-              <li>Therefore, inside Layer 3 at <code>p_subj</code>, the <strong>only</strong> corrupted signal separating <code>~0.17</code> from <code>~0.89</code> is <code>post_ple[3]</code>.</li>
+              <li>Therefore, inside Layer 3 at <code>p_subj</code>, the <strong>only</strong> corrupted signal separating <code>+0.1946</code> from <code>~0.89</code> is <code>post_ple[3]</code>.</li>
             </ul>
             <p class="finding-prose" style="margin-top:0.85rem;">
               <strong>Open caveat:</strong> This does not yet separate whether <code>post_ple[3]</code> has an
@@ -590,7 +592,7 @@
 
               <g class="circuit-node" data-node="L12" data-jump="#disc-04">
                 <rect x="88" y="106" width="184" height="28" fill="#F5F1E8" stroke="#141210" />
-                <text x="180" y="124" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#141210">L12 · PEAK +1.154 (HYBRID)</text>
+                <text x="180" y="124" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#141210">L12 · PEAK +1.158 (HYBRID)</text>
               </g>
 
               <g class="circuit-node is-active" data-node="L13" data-jump="#disc-01">
@@ -631,7 +633,7 @@
             <h3 class="dissection-card__title">The Early Cliff (L12 → L13 → L14)</h3>
             <p>
               Although the L14|L15 KV boundary might suggest that patching <code>p_subj</code> should stay
-              effective through L14 before collapsing at L15, Curve A instead peaks at <strong>+1.154 at L12</strong>,
+              effective through L14 before collapsing at L15, Curve A instead peaks at <strong>+1.158 at L12</strong>,
               plunges to <strong>~0.04 at L13</strong>, and hits <strong>0.0000 at L14</strong>.
             </p>
             <p>
@@ -642,7 +644,7 @@
               sliding KV cache; <strong>L14</strong> freezes the shared full KV cache.
             </p>
             <ul>
-              <li><strong>Patching <code>res_id[12]</code></strong> alters the input to L13, updating <em>both</em> L13's sliding KV bank and L14's full KV bank → <code>+1.154</code>.</li>
+              <li><strong>Patching <code>res_id[12]</code></strong> alters the input to L13, updating <em>both</em> L13's sliding KV bank and L14's full KV bank → <code>+1.158</code>.</li>
               <li><strong>Patching <code>res_id[13]</code></strong> runs after L13 has already frozen the sliding KV bank with <code>"Poland"</code>, updating only L14's full KV bank → <code>~0.04</code>.</li>
               <li><strong>Patching <code>res_id[14]</code></strong> runs after both KV banks are frozen; no later attention layer reads <code>p_subj</code>'s residual stream again → exact <code>0.0000</code>.</li>
             </ul>
@@ -685,13 +687,13 @@
               sharp step at Layer 3:
             </p>
             <ul>
-              <li><code>res_id[2]</code> plain (L3–L14 PLEs corrupted): <strong><code>+0.1707</code></strong></li>
+              <li><code>res_id[2]</code> plain (L3–L14 PLEs corrupted): <strong><code>+0.1946</code></strong></li>
               <li><code>res_id[3]</code> plain (skips L3's PLE; L4–L14 corrupted): <strong><code>~0.89</code></strong></li>
-              <li><code>res_id[2] + downstream PLE L3..14</code>: <strong><code>+1.0103</code></strong></li>
+              <li><code>res_id[2] + downstream PLE L3..14</code>: <strong><code>+1.0055</code></strong></li>
             </ul>
             <p>
-              Skipping L3's PLE alone recovers roughly <strong>72 percentage points</strong> (<code>0.17 → 0.89</code>),
-              whereas all downstream PLEs across L4–L14 reclaim only <code>~10%</code> (<code>0.89 → 1.01</code>).
+              Skipping L3's PLE alone recovers roughly <strong>70 percentage points</strong> (<code>0.1946 → 0.89</code>),
+              whereas all downstream PLEs across L4–L14 reclaim only <code>~12%</code> (<code>0.89 → 1.0055</code>).
               Layer 3 acts as the model's dominant token-identity re-anchor.
             </p>
           </article>
@@ -704,8 +706,8 @@
             <h3 class="dissection-card__title">Super-Recovery (<code>&gt; 1.0</code>) on <code>p_subj</code></h3>
             <p>
               On the <code>p_subj + downstream PLE</code> curve, recovery sits at <code>1.00</code> at L0 and climbs to
-              <strong><code>+1.154</code> at L12</strong>—exceeding the true clean <code>"France"</code> prompt's
-              logit margin (<code>+32.858</code>).
+              <strong><code>+1.158</code> at L12</strong>—exceeding the true clean <code>"France"</code> prompt's
+              logit margin (<code>+32.167</code>).
             </p>
             <ul>
               <li><strong>Tokens <code>0..3</code></strong> (<code>&lt;bos&gt; The capital of</code>): causal with identical inputs → identical to clean.</li>
@@ -713,7 +715,7 @@
               <li><strong>Token <code>5</code></strong> (<code>pos = -1</code>, <code>"is"</code>): in the L0 <code>+PLE</code> run, <code>"is"</code> saw <code>"France"</code> for L1–L12 (<code>1.00</code>). In the L12 <code>+PLE</code> run, <code>"is"</code> saw <code>"Poland"</code> across L0–L12 and then suddenly queried <code>"France"</code> in L13's KV bank.</li>
             </ul>
             <p>
-              The <code>+0.154</code> overshoot is an <strong>off-distribution hybrid interference effect</strong> from
+              The <code>+0.158</code> overshoot is an <strong>off-distribution hybrid interference effect</strong> from
               either final RMSNorm scaling (smaller $\sigma$ inflating $\gamma/\sigma$) or asymmetric suppression of
               <code>"Warsaw"</code> by early <code>"Poland"</code> features on <code>"is"</code>.
             </p>
@@ -726,13 +728,13 @@
             </div>
             <h3 class="dissection-card__title">Sufficiency vs. Necessity Asymmetry (<code>p_subj</code> L8–L10)</h3>
             <p>
-              At L10, denoising (<code>"France"</code> → <code>"Poland"</code>) scores <strong><code>+1.084</code></strong>,
-              while noising (<code>"Poland"</code> → <code>"France"</code>) scores only <strong><code>+0.382</code></strong>
-              before climbing to <code>+0.754</code> (L11) and <strong><code>+0.857</code></strong> (L12).
+              At L10, denoising (<code>"France"</code> → <code>"Poland"</code>) scores <strong><code>+1.088</code></strong>,
+              while noising (<code>"Poland"</code> → <code>"France"</code>) scores only <strong><code>+0.374</code></strong>
+              before climbing to <code>+0.762</code> (L11) and <strong><code>+0.852</code></strong> (L12).
             </p>
             <ol>
-              <li><strong>Baseline margin asymmetry:</strong> <code>delta_clean = +32.858</code> vs. <code>delta_corrupt = -56.204</code> (gap <code>89.062</code>). Crossing zero—a complete flip from <code>"Paris"</code> to <code>"Warsaw"</code>—already occurs at <code>32.858 / 89.062 = 0.369</code>. Thus L10's <code>delta = -1.186</code> has already flipped the prediction.</li>
-              <li><strong>Downstream clean PLE rescue:</strong> In noising runs, clean <code>"France"</code> PLEs at L11 and L12 remain active and partially rescue <code>"France"</code> before L13 freezes the KV cache. Noise at L11–L12 bypasses them and disruption snaps back to <code>+0.857</code>.</li>
+              <li><strong>Baseline margin asymmetry:</strong> <code>delta_clean = +32.167</code> vs. <code>delta_corrupt = -56.974</code> (gap <code>89.141</code>). Crossing zero—a complete flip from <code>"Paris"</code> to <code>"Warsaw"</code>—already occurs at <code>32.167 / 89.141 = 0.361</code>. Thus L10's <code>delta = -1.176</code> has already flipped the prediction.</li>
+              <li><strong>Downstream clean PLE rescue:</strong> In noising runs, clean <code>"France"</code> PLEs at L11 and L12 remain active and partially rescue <code>"France"</code> before L13 freezes the KV cache. Noise at L11–L12 bypasses them and disruption snaps back to <code>+0.852</code>.</li>
             </ol>
           </article>
 
@@ -744,7 +746,7 @@
             <h3 class="dissection-card__title">The Top-Peak Trap &amp; L25–L30 Plateau</h3>
             <p>
               Ranking <strong>L34</strong> (<code>1.000 / 1.000</code>) and <strong>L33</strong>
-              (<code>0.996 / 0.996</code>) as the highest <code>pos = -1</code> layers is a methodological artifact:
+              (<code>0.994 / 0.990</code>) as the highest <code>pos = -1</code> layers is a methodological artifact:
               <code>res_id[34]</code> is the final vector immediately before <code>lm_head(norm(x))</code>, so
               replacing it with the clean final state must return <code>1.000</code> <strong>by mathematical identity</strong>.
             </p>

@@ -315,17 +315,17 @@
     "03": {
       nodes: ["L03", "L12"],
       arcs: ["arc-ple"],
-      text: "Skipping post_ple[3] alone jumps plain p_subj recovery from +0.1707 to ~0.89 (+72 pts); L4-L14 PLEs reclaim only ~10%."
+      text: "Skipping post_ple[3] alone jumps plain p_subj recovery from +0.1946 to ~0.89 (+70 pts); L4-L14 PLEs reclaim only ~12%."
     },
     "04": {
       nodes: ["L12", "L13", "L34"],
       arcs: ["arc-slide", "arc-kv"],
-      text: "Hybrid interference: token 'is' saw 'Poland' for L0..L12, then queried 'France' in L13's KV bank, pushing recovery to +1.154."
+      text: "Hybrid interference: token 'is' saw 'Poland' for L0..L12, then queried 'France' in L13's KV bank, pushing recovery to +1.158."
     },
     "05": {
       nodes: ["L03", "L12", "L13"],
       arcs: ["arc-ple"],
-      text: "At L10, delta=-1.186 already flips 'Paris' -> 'Warsaw' (threshold 0.369); downstream clean L11-L12 PLEs rescue 'France' until bypassed."
+      text: "At L10, delta=-1.176 already flips 'Paris' -> 'Warsaw' (threshold 0.361); downstream clean L11-L12 PLEs rescue 'France' until bypassed."
     },
     "06": {
       nodes: ["L25", "L34"],
